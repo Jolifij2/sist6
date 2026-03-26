@@ -1,0 +1,132 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Task6_PrimeNumbers
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("=== Задание 6: Поиск простых чисел с использованием класса Task ===\n");
+            Console.WriteLine("Программа находит все простые числа в заданном диапазоне");
+            Console.WriteLine("Диапазон: от 0 до 1000\n");
+            Console.WriteLine(new string('=', 70));
+
+            // Определяем границы для поиска простых чисел
+            int start = 0;
+            int end = 1000;
+
+            Console.WriteLine($"Основной поток: Запуск задачи для поиска простых чисел от {start} до {end}...\n");
+
+            // Создаем и запускаем задачу с передачей границ
+            Task<List<int>> primeTask = new Task<List<int>>(() => FindPrimes(start, end));
+            primeTask.Start();
+
+            // Основной поток ожидает завершения задачи
+            Console.WriteLine("Основной поток: Ожидает завершения задачи...");
+            primeTask.Wait();
+
+            // Получаем результат
+            List<int> primes = primeTask.Result;
+
+            // Выводим результаты
+            DisplayResults(primes, start, end);
+
+            Console.WriteLine("\n" + new string('=', 70));
+            Console.WriteLine("Программа завершена. Нажмите любую клавишу для выхода...");
+            Console.ReadKey();
+        }
+
+        /// <summary>
+        /// Метод для поиска простых чисел в заданном диапазоне
+        /// </summary>
+        /// <param name="start">Начало диапазона</param>
+        /// <param name="end">Конец диапазона</param>
+        /// <returns>Список простых чисел</returns>
+        static List<int> FindPrimes(int start, int end)
+        {
+            List<int> primes = new List<int>();
+            
+            Console.WriteLine($"[Задача] Начинает поиск простых чисел от {start} до {end}...");
+            Console.WriteLine($"[Задача] ID потока: {System.Threading.Thread.CurrentThread.ManagedThreadId}");
+            Console.WriteLine($"[Задача] ID задачи: {Task.CurrentId}");
+
+            // Если начало меньше 2, начинаем с 2 (1 не является простым числом)
+            int actualStart = Math.Max(start, 2);
+
+            for (int number = actualStart; number <= end; number++)
+            {
+                if (IsPrime(number))
+                {
+                    primes.Add(number);
+                    
+                    // Для наглядности выводим каждое 10-е найденное простое число
+                    if (primes.Count % 10 == 0)
+                    {
+                        Console.WriteLine($"[Задача] Найдено {primes.Count} простых чисел...");
+                    }
+                }
+            }
+
+            Console.WriteLine($"[Задача] Поиск завершен. Найдено {primes.Count} простых чисел.");
+            return primes;
+        }
+
+        /// <summary>
+        /// Проверка, является ли число простым
+        /// </summary>
+        /// <param name="number">Проверяемое число</param>
+        /// <returns>True, если число простое</returns>
+        static bool IsPrime(int number)
+        {
+            if (number < 2) return false;
+            if (number == 2) return true;
+            if (number % 2 == 0) return false;
+
+            int limit = (int)Math.Sqrt(number);
+            for (int i = 3; i <= limit; i += 2)
+            {
+                if (number % i == 0)
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Вывод результатов поиска
+        /// </summary>
+        static void DisplayResults(List<int> primes, int start, int end)
+        {
+            Console.WriteLine("\n" + new string('=', 70));
+            Console.WriteLine("РЕЗУЛЬТАТЫ ПОИСКА ПРОСТЫХ ЧИСЕЛ");
+            Console.WriteLine(new string('=', 70));
+            
+            Console.WriteLine($"Диапазон поиска: от {start} до {end}");
+            Console.WriteLine($"Всего найдено простых чисел: {primes.Count}");
+            Console.WriteLine($"\nСписок простых чисел:");
+            
+            // Выводим числа в виде таблицы по 10 чисел в строке
+            for (int i = 0; i < primes.Count; i++)
+            {
+                Console.Write($"{primes[i],5}");
+                if ((i + 1) % 10 == 0 && i != primes.Count - 1)
+                {
+                    Console.WriteLine();
+                }
+            }
+            Console.WriteLine();
+            
+            // Дополнительная статистика
+            if (primes.Count > 0)
+            {
+                Console.WriteLine($"\nСтатистика:");
+                Console.WriteLine($"  Минимальное простое число: {primes[0]}");
+                Console.WriteLine($"  Максимальное простое число: {primes[primes.Count - 1]}");
+                Console.WriteLine($"  Сумма всех простых чисел: {primes.Sum():N0}");
+                Console.WriteLine($"  Среднее значение: {primes.Average():F2}");
+            }
+        }
+    }
+}
