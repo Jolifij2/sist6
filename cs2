@@ -1,0 +1,129 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Task5_DateTimeDisplay
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("=== Задание 5: Отображение даты и времени с использованием класса Task ===\n");
+            Console.WriteLine("Программа демонстрирует три способа запуска задач:\n");
+            Console.WriteLine("1. Через метод Start класса Task");
+            Console.WriteLine("2. Через метод Task.Factory.StartNew");
+            Console.WriteLine("3. Через метод Task.Run\n");
+            Console.WriteLine(new string('=', 70));
+
+            // Способ 1: Через метод Start класса Task
+            DisplayMethod1();
+
+            // Способ 2: Через метод Task.Factory.StartNew
+            DisplayMethod2();
+
+            // Способ 3: Через метод Task.Run
+            DisplayMethod3();
+
+            Console.WriteLine("\n" + new string('=', 70));
+            Console.WriteLine("Главный поток завершил работу. Нажмите любую клавишу для выхода...");
+            Console.ReadKey();
+        }
+
+        /// <summary>
+        /// Способ 1: Запуск задачи через метод Start класса Task
+        /// </summary>
+        static void DisplayMethod1()
+        {
+            Console.WriteLine("\n--- Способ 1: Task.Start ---");
+            Console.WriteLine("Создание задачи...");
+
+            // Создаем задачу (в состоянии Created)
+            Task task = new Task(ShowDateTime);
+
+            // Запускаем задачу
+            task.Start();
+
+            // Ожидаем завершения задачи
+            task.Wait();
+
+            Console.WriteLine("Задача 1 завершена.");
+        }
+
+        /// <summary>
+        /// Способ 2: Запуск задачи через Task.Factory.StartNew
+        /// </summary>
+        static void DisplayMethod2()
+        {
+            Console.WriteLine("\n--- Способ 2: Task.Factory.StartNew ---");
+            Console.WriteLine("Создание и запуск задачи...");
+
+            // Создаем и сразу запускаем задачу
+            Task task = Task.Factory.StartNew(ShowDateTimeWithThreadInfo);
+
+            // Ожидаем завершения задачи
+            task.Wait();
+
+            Console.WriteLine("Задача 2 завершена.");
+        }
+
+        /// <summary>
+        /// Способ 3: Запуск задачи через Task.Run
+        /// </summary>
+        static void DisplayMethod3()
+        {
+            Console.WriteLine("\n--- Способ 3: Task.Run ---");
+            Console.WriteLine("Создание и запуск задачи...");
+
+            // Создаем и сразу запускаем задачу (упрощенный синтаксис)
+            Task task = Task.Run(() => ShowDateTimeWithTaskInfo());
+
+            // Ожидаем завершения задачи
+            task.Wait();
+
+            Console.WriteLine("Задача 3 завершена.");
+        }
+
+        /// <summary>
+        /// Простой метод для отображения даты и времени
+        /// </summary>
+        static void ShowDateTime()
+        {
+            Console.WriteLine($"  [Задача 1] Текущая дата и время: {DateTime.Now:dd.MM.yyyy HH:mm:ss.fff}");
+            Console.WriteLine($"  [Задача 1] День недели: {DateTime.Now.DayOfWeek}");
+            Console.WriteLine($"  [Задача 1] Номер недели: {GetWeekOfYear(DateTime.Now)}");
+        }
+
+        /// <summary>
+        /// Метод с выводом информации о потоке
+        /// </summary>
+        static void ShowDateTimeWithThreadInfo()
+        {
+            Console.WriteLine($"  [Задача 2] ID потока: {Thread.CurrentThread.ManagedThreadId}");
+            Console.WriteLine($"  [Задача 2] Текущая дата и время: {DateTime.Now:dd.MM.yyyy HH:mm:ss.fff}");
+            Console.WriteLine($"  [Задача 2] День недели: {DateTime.Now.DayOfWeek}");
+            Console.WriteLine($"  [Задача 2] Время UTC: {DateTime.UtcNow:dd.MM.yyyy HH:mm:ss.fff}");
+            Console.WriteLine($"  [Задача 2] Количество тиков: {DateTime.Now.Ticks}");
+        }
+
+        /// <summary>
+        /// Метод с выводом информации о задаче
+        /// </summary>
+        static void ShowDateTimeWithTaskInfo()
+        {
+            Console.WriteLine($"  [Задача 3] ID задачи: {Task.CurrentId}");
+            Console.WriteLine($"  [Задача 3] ID потока: {Thread.CurrentThread.ManagedThreadId}");
+            Console.WriteLine($"  [Задача 3] Текущая дата и время: {DateTime.Now:dd.MM.yyyy HH:mm:ss.fff}");
+            Console.WriteLine($"  [Задача 3] День недели: {DateTime.Now.DayOfWeek}");
+            Console.WriteLine($"  [Задача 3] Время UTC: {DateTime.UtcNow:dd.MM.yyyy HH:mm:ss.fff}");
+        }
+
+        /// <summary>
+        /// Получение номера недели в году
+        /// </summary>
+        static int GetWeekOfYear(DateTime date)
+        {
+            System.Globalization.CultureInfo culture = System.Globalization.CultureInfo.CurrentCulture;
+            return culture.Calendar.GetWeekOfYear(date, System.Globalization.CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday);
+        }
+    }
+}
